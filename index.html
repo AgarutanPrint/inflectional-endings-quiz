@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inflectional Endings Quiz</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4ff;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:16px}
+  .card{background:#fff;border-radius:20px;box-shadow:0 4px 24px rgba(80,80,180,0.13);max-width:480px;width:100%;padding:28px 22px 24px;margin:auto}
+  h1{font-size:1.35rem;color:#3b2f8f;text-align:center;margin-bottom:4px}
+  .subtitle{text-align:center;color:#6c63b6;font-size:.92rem;margin-bottom:18px}
+  .menu-btn{display:block;width:100%;margin:10px 0;padding:15px 10px;border:none;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;transition:transform .12s,box-shadow .12s}
+  .menu-btn:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(80,80,180,.18)}
+  .btn-ch1{background:linear-gradient(135deg,#7c6ef5,#5b8df5);color:#fff}
+  .btn-ch2a{background:linear-gradient(135deg,#f5a623,#f56c23);color:#fff}
+  .btn-ch2b{background:linear-gradient(135deg,#23c9a8,#23b5f5);color:#fff}
+  .btn-ch2c{background:linear-gradient(135deg,#e85a8a,#f56c23);color:#fff}
+  .btn-ch3{background:linear-gradient(135deg,#4caf7d,#23c9a8);color:#fff}
+  .btn-mastery{background:linear-gradient(135deg,#3b2f8f,#7c6ef5);color:#fff}
+  .section-label{font-size:.8rem;opacity:.85;font-weight:400;display:block;margin-top:2px}
+
+  /* Quiz screen */
+  .quiz-screen{display:none}
+  .quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .quiz-title{font-size:1.05rem;font-weight:700;color:#3b2f8f}
+  .exit-btn{background:#f0eeff;color:#3b2f8f;border:none;border-radius:10px;padding:6px 14px;font-size:.88rem;font-weight:600;cursor:pointer}
+  .exit-btn:hover{background:#e0daff}
+  .progress-bar-wrap{background:#e8e4ff;border-radius:8px;height:8px;margin-bottom:16px;overflow:hidden}
+  .progress-bar{background:linear-gradient(90deg,#7c6ef5,#5b8df5);height:100%;border-radius:8px;transition:width .35s}
+  .q-counter{font-size:.82rem;color:#888;text-align:right;margin-bottom:8px}
+  .question-text{font-size:1.02rem;font-weight:600;color:#222;margin-bottom:16px;line-height:1.45}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .opt-btn{background:#f5f4ff;border:2px solid #d6d0ff;border-radius:12px;padding:12px 14px;text-align:left;font-size:.97rem;cursor:pointer;transition:background .15s,border-color .15s;color:#333}
+  .opt-btn:hover:not(:disabled){background:#ece9ff;border-color:#a89cf5}
+  .opt-btn.correct{background:#d4f7e8;border-color:#2ecc71;color:#156e3e;font-weight:700}
+  .opt-btn.wrong{background:#fde8ee;border-color:#e74c6c;color:#8b1c33}
+  .opt-btn:disabled{cursor:default}
+  .feedback{margin-top:14px;padding:10px 14px;border-radius:10px;font-size:.93rem;font-weight:600;min-height:36px}
+  .feedback.correct{background:#d4f7e8;color:#156e3e}
+  .feedback.wrong{background:#fde8ee;color:#8b1c33}
+  .hint-row{display:flex;gap:8px;margin-top:12px;align-items:center}
+  .hint-btn{background:#fff8e1;border:2px solid #f5a623;color:#b8760a;border-radius:10px;padding:7px 14px;font-size:.88rem;font-weight:600;cursor:pointer}
+  .hint-btn:hover:not(:disabled){background:#fff0c0}
+  .hint-btn:disabled{opacity:.5;cursor:default}
+  .hint-text{font-size:.88rem;color:#8a6200;background:#fff8e1;border-radius:8px;padding:6px 10px;margin-top:6px;display:none}
+  .next-btn{margin-top:16px;width:100%;padding:13px;background:linear-gradient(135deg,#7c6ef5,#5b8df5);color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;display:none}
+  .next-btn:hover{opacity:.9}
+
+  /* Stats bar */
+  .stats-bar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .stat-pill{flex:1;min-width:60px;background:#f5f4ff;border-radius:10px;padding:6px 6px 4px;text-align:center;font-size:.78rem;color:#555}
+  .stat-pill span{display:block;font-size:1.05rem;font-weight:700;color:#3b2f8f}
+
+  /* End screen */
+  .end-screen{display:none;text-align:center}
+  .end-icon{font-size:3rem;margin-bottom:8px}
+  .end-title{font-size:1.3rem;font-weight:800;color:#3b2f8f;margin-bottom:4px}
+  .end-subtitle{font-size:.95rem;color:#6c63b6;margin-bottom:18px}
+  .stars-row{display:flex;justify-content:center;gap:6px;margin-bottom:16px;min-height:36px}
+  .star{font-size:2rem;opacity:0;transform:scale(.4);transition:opacity .3s,transform .3s}
+  .star.pop{opacity:1;transform:scale(1)}
+  .end-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+  .end-pill{background:#f0eeff;border-radius:12px;padding:10px 14px;font-size:.88rem;color:#3b2f8f;font-weight:600;min-width:80px}
+  .end-pill span{display:block;font-size:1.2rem;font-weight:800}
+  .end-btns{display:flex;gap:10px;justify-content:center;margin-bottom:18px}
+  .end-btn{padding:11px 20px;border:none;border-radius:12px;font-size:.95rem;font-weight:700;cursor:pointer}
+  .end-btn.again{background:linear-gradient(135deg,#7c6ef5,#5b8df5);color:#fff}
+  .end-btn.menu{background:#f0eeff;color:#3b2f8f}
+  .review-box{background:#f8f7ff;border-radius:14px;padding:16px;text-align:left}
+  .review-box h3{font-size:.98rem;color:#3b2f8f;margin-bottom:12px;text-align:center}
+  .review-links{display:flex;flex-direction:column;gap:8px}
+  .review-link{display:block;padding:11px 14px;border-radius:10px;font-size:.92rem;font-weight:700;text-align:center;text-decoration:none;transition:opacity .15s}
+  .review-link:hover{opacity:.85}
+  .etsy-link{background:#F1641E;color:#fff}
+  .amazon-link{background:#FF9900;color:#111}
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- MENU -->
+  <div id="menuScreen">
+    <h1>📚 Inflectional Endings</h1>
+    <p class="subtitle">Choose a section to start your quiz!</p>
+    <button class="menu-btn btn-ch1" onclick="startQuiz('ch1')">
+      Chapter 1: Plural Endings (-s, -es)
+      <span class="section-label">Regular, special rules & irregular plurals</span>
+    </button>
+    <button class="menu-btn btn-ch2a" onclick="startQuiz('ch2a')">
+      Chapter 2A: Verb Endings — Adding -s/-es
+      <span class="section-label">Present tense with he/she/it</span>
+    </button>
+    <button class="menu-btn btn-ch2b" onclick="startQuiz('ch2b')">
+      Chapter 2B: Verb Endings — Adding -ing
+      <span class="section-label">Spelling rules for present participle</span>
+    </button>
+    <button class="menu-btn btn-ch2c" onclick="startQuiz('ch2c')">
+      Chapter 2C: Verb Endings — Adding -ed
+      <span class="section-label">Past tense spelling rules</span>
+    </button>
+    <button class="menu-btn btn-ch3" onclick="startQuiz('ch3')">
+      Chapter 3: Adjective Comparisons (-er/-est)
+      <span class="section-label">Comparative, superlative & more/most</span>
+    </button>
+    <button class="menu-btn btn-mastery" onclick="startQuiz('mastery')">
+      🏆 Mastery Test — Show What You Know!
+      <span class="section-label">All chapters combined</span>
+    </button>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz-screen" id="quizScreen">
+    <div class="quiz-header">
+      <div class="quiz-title" id="quizTitle"></div>
+      <button class="exit-btn" onclick="goMenu()">✕ Exit</button>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">⭐ Points<span id="statPoints">0</span></div>
+      <div class="stat-pill">✅ Correct<span id="statCorrect">0</span></div>
+      <div class="stat-pill">❌ Wrong<span id="statWrong">0</span></div>
+      <div class="stat-pill">🎯 Score<span id="statScore">0%</span></div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="q-counter" id="qCounter"></div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options" id="optionsDiv"></div>
+    <div class="hint-row">
+      <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 Hint (−5 pts)</button>
+      <div></div>
+    </div>
+    <div class="hint-text" id="hintText"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next →</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div class="end-screen" id="endScreen">
+    <div class="end-icon" id="endIcon"></div>
+    <div class="stars-row" id="starsRow"></div>
+    <div class="end-title" id="endTitle"></div>
+    <div class="end-subtitle" id="endSubtitle"></div>
+    <div class="end-pills">
+      <div class="end-pill">⭐ Points<span id="endPoints"></span></div>
+      <div class="end-pill">✅ Correct<span id="endCorrect"></span></div>
+      <div class="end-pill">❌ Wrong<span id="endWrong"></span></div>
+      <div class="end-pill">🎯 Score<span id="endScore"></span></div>
+    </div>
+    <div class="end-btns">
+      <button class="end-btn again" onclick="restartQuiz()">🔄 Try Again</button>
+      <button class="end-btn menu" onclick="goMenu()">🏠 Menu</button>
+    </div>
+    <div class="review-box" id="reviewBox" style="display:none"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── QUESTION BANKS ───────────────────────────────────────────────────────────
+
+const allQuestions = {
+
+ch1: [
+  {q:"What is the plural of 'cat'?", opts:["cats","cates","cat","catz"], ans:0, hint:"Most nouns just add -s."},
+  {q:"What is the plural of 'box'?", opts:["boxs","boxes","boxies","boxses"], ans:1, hint:"Words ending in x add -es."},
+  {q:"What is the plural of 'dish'?", opts:["dishs","dishes","dishez","dishies"], ans:1, hint:"Words ending in -sh add -es."},
+  {q:"What is the plural of 'bus'?", opts:["buses","buss","busis","bused"], ans:0, hint:"Words ending in -s add -es."},
+  {q:"What is the plural of 'quiz'?", opts:["quizs","quizes","quizzes","quizzies"], ans:2, hint:"Words ending in a single -z double the z and add -es."},
+  {q:"What is the plural of 'baby'?", opts:["babys","babyes","babies","babyies"], ans:2, hint:"When a word ends in consonant + y, change y to i and add -es."},
+  {q:"What is the plural of 'city'?", opts:["citys","cities","cityies","cityes"], ans:1, hint:"Consonant + y → change y to i and add -es."},
+  {q:"What is the plural of 'toy'?", opts:["toyes","toyses","toyies","toys"], ans:3, hint:"Vowel + y → just add -s!"},
+  {q:"What is the plural of 'hero'?", opts:["heros","heroies","heroes","herose"], ans:2, hint:"'hero' follows the add -es rule for words ending in -o."},
+  {q:"What is the plural of 'photo'?", opts:["photos","photoes","photoies","photois"], ans:0, hint:"Most words ending in -o just add -s."},
+  {q:"What is the plural of 'foot'?", opts:["foots","feets","feetes","feet"], ans:3, hint:"'foot' is an irregular plural — the vowel changes."},
+  {q:"What is the plural of 'tooth'?", opts:["tooths","teethes","teeth","toothes"], ans:2, hint:"'tooth' changes vowel to become 'teeth'."},
+  {q:"What is the plural of 'mouse'?", opts:["mouses","mices","mice","miceses"], ans:2, hint:"'mouse' changes completely to 'mice'."},
+  {q:"What is the plural of 'child'?", opts:["childs","childes","childies","children"], ans:3, hint:"'child' is an irregular plural — it becomes 'children'."},
+  {q:"What is the plural of 'sheep'?", opts:["sheeps","sheepes","sheepies","sheep"], ans:3, hint:"'sheep' stays the same in singular and plural!"},
+  {q:"What is the plural of 'deer'?", opts:["deers","deerses","deer","deeries"], ans:2, hint:"'deer' is one of the words that stays the same."},
+  {q:"What is the plural of 'leaf'?", opts:["leafs","leafies","leaves","leafes"], ans:2, hint:"Words ending in -f often change to -ves."},
+  {q:"What is the plural of 'wolf'?", opts:["wolfs","wolfes","wolfies","wolves"], ans:3, hint:"-f → -ves! Think: wolf → wolves."},
+  {q:"What is the plural of 'knife'?", opts:["knifes","knifes","knifies","knives"], ans:3, hint:"Words ending in -fe change to -ves."},
+  {q:"Which word is ALWAYS used in plural form?", opts:["cat","scissors","book","child"], ans:1, hint:"Some words are always plural — you can never say 'a scissor'."},
+  {q:"Which sentence uses the correct plural?", opts:["I have two babyes.","She saw five deers.","The children are happy.","Look at those mouses!"], ans:2, hint:"'children' is the correct irregular plural of 'child'."},
+  {q:"What is the plural of 'tomato'?", opts:["tomatos","tomatoies","tomatoes","tomatose"], ans:2, hint:"'tomato' follows the add -es rule, just like potato."},
+  {q:"What is the plural of 'goose'?", opts:["gooses","geeses","goosies","geese"], ans:3, hint:"'goose' is irregular — the vowel changes to make 'geese'."},
+  {q:"What is the plural of 'ox'?", opts:["oxes","oxs","oxies","oxen"], ans:3, hint:"'ox' changes completely to 'oxen' — a rare form!"},
+  {q:"Which rule applies to 'buzz → buzzes'?", opts:["Add -s to most words","Add -es after -z (double z first)","Change y to i and add -es","The word stays the same"], ans:1, hint:"Words ending in a single -z double the last letter before -es."}
+],
+
+ch2a: [
+  {q:"She _____ to school every day.", opts:["walk","walks","walkies","is walk"], ans:1, hint:"He/She/It → add -s to the verb."},
+  {q:"The cat _____ loudly.", opts:["purr","purrs","purries","purrse"], ans:1, hint:"The cat = 'it' → add -s."},
+  {q:"Dad _____ the car on Sundays.", opts:["wash","washs","washes","washing"], ans:2, hint:"Verbs ending in -sh add -es for he/she/it."},
+  {q:"The bird _____ high in the sky.", opts:["fly","flyes","flyes","flies"], ans:3, hint:"Consonant + y → change y to i and add -es."},
+  {q:"My sister _____ her homework after dinner.", opts:["do","dos","does","doing"], ans:2, hint:"'do' is irregular — it becomes 'does' for she/he/it."},
+  {q:"The clock _____ all night.", opts:["tick","ticks","tickes","tickes"], ans:1, hint:"Most verbs just add -s for he/she/it."},
+  {q:"Mom _____ the batter for the cake.", opts:["mix","mixs","mixes","mixing"], ans:2, hint:"Verbs ending in -x add -es."},
+  {q:"The baby _____ when he's hungry.", opts:["cry","cryes","cries","crys"], ans:2, hint:"Consonant + y → change y to i and add -es."},
+  {q:"He _____ a new bicycle.", opts:["have","haves","having","has"], ans:3, hint:"'have' is irregular — it becomes 'has' for he/she/it."},
+  {q:"The bee _____ around the flowers.", opts:["buzz","buzzes","buzzs","buzzies"], ans:1, hint:"Verbs ending in -z add -es."},
+  {q:"The children _____ to the park.", opts:["goes","go","gos","gooes"], ans:1, hint:"'children' is plural → no -s added!"},
+  {q:"Tom _____ to school by bus.", opts:["go","gos","goes","goess"], ans:2, hint:"'go' ends in -o → add -es for he/she/it."},
+  {q:"She _____ for her test.", opts:["study","studys","studies","studyes"], ans:2, hint:"Consonant + y → change y to i and add -es."},
+  {q:"The teacher _____ us a funny story.", opts:["tell","tells","telles","tellies"], ans:1, hint:"Most verbs just add -s."},
+  {q:"Which sentence is correct?", opts:["She go to school.","She goes to school.","She gos to school.","She goies to school."], ans:1, hint:"'go' → 'goes' for she/he/it."},
+  {q:"The boy _____ his backpack to school.", opts:["carry","carrys","carries","carryies"], ans:2, hint:"Consonant + y → change y to i, add -es."},
+  {q:"That owl _____ all night long.", opts:["hoot","hoots","hootes","hootyes"], ans:1, hint:"Most verbs just add -s."},
+  {q:"Mia _____ the piano beautifully.", opts:["play","playes","plaies","plays"], ans:3, hint:"Vowel + y → just add -s!"},
+  {q:"The wind _____ the leaves away.", opts:["blow","blows","blowes","blowing"], ans:1, hint:"Most verbs just add -s."},
+  {q:"She _____ eating ice cream on a hot day.", opts:["enjoy","enjoyes","enjoys","enjoied"], ans:2, hint:"Vowel + y → just add -s."}
+],
+
+ch2b: [
+  {q:"The cat is _____ after the ball.", opts:["run","runing","running","runned"], ans:2, hint:"CVC verb: double the final consonant, then add -ing."},
+  {q:"Mom is _____ cookies.", opts:["bake","bakeing","baking","bakes"], ans:2, hint:"Verbs ending in -e: drop the -e, then add -ing."},
+  {q:"The baby is _____ in the crib.", opts:["cry","crying","cryying","cried"], ans:1, hint:"Do NOT double y — just add -ing."},
+  {q:"They are _____ soccer in the park.", opts:["play","plaing","playing","playying"], ans:2, hint:"Most verbs just add -ing."},
+  {q:"The dog is _____ its tail.", opts:["wag","waging","wagging","wagged"], ans:2, hint:"CVC verb (w-a-g): double the g, then add -ing."},
+  {q:"She is _____ a letter.", opts:["write","writeing","writing","writes"], ans:2, hint:"Drop the -e, then add -ing."},
+  {q:"The leaves are _____ from the tree.", opts:["fall","fallling","falling","fallying"], ans:2, hint:"Just add -ing — no doubling needed here."},
+  {q:"They are _____ in the pool.", opts:["swim","swiming","swimming","swimmed"], ans:2, hint:"CVC verb: double the final consonant, then add -ing."},
+  {q:"The bird is _____ high in the sky.", opts:["fly","flyying","flying","flied"], ans:2, hint:"Do NOT double y — just add -ing."},
+  {q:"We are _____ to music.", opts:["dance","danceing","dancing","dances"], ans:2, hint:"Drop the -e, then add -ing."},
+  {q:"The cat is _____ in the sun.", opts:["lie","lieing","llieing","lying"], ans:3, hint:"'ie' → change to 'y' before adding -ing."},
+  {q:"The bunny is _____ in the garden.", opts:["hop","hopeing","hopping","hops"], ans:2, hint:"CVC verb: double the p, then add -ing."},
+  {q:"It is _____, so we made a snowman!", opts:["snow","snowwing","snowing","snoweing"], ans:2, hint:"Don't double w, x, or y — just add -ing."},
+  {q:"The mechanic is _____ the car.", opts:["fix","fixing","fixxing","fixeing"], ans:1, hint:"Don't double x — just add -ing."},
+  {q:"He is _____, but everything will be okay.", opts:["panic","panicing","panicking","paniccing"], ans:2, hint:"When a verb ends in -c, add 'k' before -ing."},
+  {q:"Dad is _____ dinner in the kitchen.", opts:["cook","cookking","cooked","cooking"], ans:3, hint:"Just add -ing to most verbs."},
+  {q:"She is _____ a fun storybook.", opts:["read","readding","reading","readed"], ans:2, hint:"Just add -ing."},
+  {q:"I am _____ a story about a dragon.", opts:["write","writeing","writting","writing"], ans:3, hint:"Drop the final -e, then add -ing."},
+  {q:"The flower is _____ because it needs water.", opts:["die","dieing","dying","dyeing"], ans:2, hint:"'ie' → change to 'y' before -ing."},
+  {q:"We are _____ at the park today.", opts:["picnic","picnicing","picnicking","picniccing"], ans:2, hint:"Verbs ending in -c add 'k' before -ing."}
+],
+
+ch2c: [
+  {q:"Yesterday, I _____ to school.", opts:["walk","walking","walked","walks"], ans:2, hint:"Most verbs just add -ed for past tense."},
+  {q:"Mom _____ cookies last night.", opts:["bake","bakeed","baked","bakied"], ans:2, hint:"Verbs ending in -e just add -d."},
+  {q:"We _____ soccer in the park.", opts:["play","playing","plaied","played"], ans:3, hint:"Just add -ed to 'play'."},
+  {q:"The baby _____ for an hour.", opts:["cry","cryed","cryyed","cried"], ans:3, hint:"Consonant + y → change y to i, then add -ed."},
+  {q:"Dad _____ the broken toy.", opts:["fix","fixd","fixed","fixxed"], ans:2, hint:"Just add -ed. Don't double x!"},
+  {q:"The dog _____ its tail.", opts:["wag","wagged","waged","wageed"], ans:1, hint:"CVC verb: double the g, then add -ed."},
+  {q:"They _____ at the party.", opts:["dance","danced","danceed","dancied"], ans:1, hint:"Verbs ending in -e just add -d."},
+  {q:"It _____ all day yesterday.", opts:["rain","rained","rainned","rainedd"], ans:1, hint:"Just add -ed."},
+  {q:"You _____ after the show.", opts:["clap","clapd","clapped","claped"], ans:2, hint:"CVC verb: double the p, then add -ed."},
+  {q:"The baby _____ when she was hungry.", opts:["cry","cryed","cried","cryied"], ans:2, hint:"Consonant + y → change y to i, then add -ed."},
+  {q:"She _____ the heavy box.", opts:["carry","carryed","carryied","carried"], ans:3, hint:"Consonant + y → change y to i, then add -ed."},
+  {q:"The boy _____ to tie his shoe.", opts:["stop","stoped","stopped","stopp"], ans:2, hint:"CVC verb: double the p, then add -ed."},
+  {q:"He _____ his friend with the homework.", opts:["help","helpd","helpped","helped"], ans:3, hint:"Just add -ed."},
+  {q:"She _____ a picture yesterday.", opts:["paint","paintt","painted","painteed"], ans:2, hint:"Just add -ed."},
+  {q:"She _____ to solve the puzzle.", opts:["try","tryed","tried","tryied"], ans:2, hint:"Consonant + y → change y to i, then add -ed."},
+  {q:"Mom _____ eggs for breakfast.", opts:["fry","fryed","fried","fryied"], ans:2, hint:"Consonant + y → change y to i, then add -ed."},
+  {q:"The chef _____ the soup with salt.", opts:["taste","tastted","tasted","tastes"], ans:2, hint:"Verbs ending in -e just add -d."},
+  {q:"They _____ the windows during the storm.", opts:["close","closeed","closd","closed"], ans:3, hint:"Verbs ending in -e just add -d."},
+  {q:"The baby _____ when she saw the dog.", opts:["smile","smilled","smiled","smiiled"], ans:2, hint:"Verbs ending in -e just add -d."},
+  {q:"The bunny _____ across the grass.", opts:["hop","hoped","hoppped","hopped"], ans:3, hint:"CVC verb: double the p, then add -ed."}
+],
+
+ch3: [
+  {q:"This cat is _____ than that dog. (small)", opts:["small","smallest","the smallest","smaller"], ans:3, hint:"Use -er when comparing 2 things."},
+  {q:"Mount Everest is _____ mountain in the world. (tall)", opts:["taller","tall","the tallest","talliest"], ans:2, hint:"Use the + -est when comparing 3 or more things."},
+  {q:"My ice cream is _____ than yours. (cold)", opts:["cold","colder","coldest","the coldest"], ans:1, hint:"Comparing 2 things → use -er."},
+  {q:"This is _____ joke I've ever heard! (funny)", opts:["funnier","the funniest","funniest","more funny"], ans:1, hint:"Comparing everything → use the + -est. Remember: y → i before -est."},
+  {q:"Your backpack is _____ than mine. (heavy)", opts:["heavy","heaviest","the heaviest","heavier"], ans:3, hint:"Comparing 2 things → use -er. Remember: y → i."},
+  {q:"Summer is _____ season of the year. (hot)", opts:["hotter","hot","the hottest","hottest"], ans:2, hint:"CVC adjective: double the t, use the + -est for 3+."},
+  {q:"My brother is _____ than me. (old)", opts:["oldest","the oldest","old","older"], ans:3, hint:"Comparing 2 things → use -er."},
+  {q:"This flower is _____ in the garden. (pretty)", opts:["prettier","the prettiest","pretty","prettyest"], ans:1, hint:"Superlative of a -y adjective: y → i + est, with 'the'."},
+  {q:"Our car is _____ than our bike. (fast)", opts:["fast","fastest","faster","the fastest"], ans:2, hint:"Comparing 2 things → use -er."},
+  {q:"That was _____ movie ever! (exciting)", opts:["more exciting","the most exciting","most exciting","excitingest"], ans:1, hint:"Long adjectives (2+ syllables) use 'the most' for superlative."},
+  {q:"The elephant is _____ than the mouse. (big)", opts:["big","biggest","the biggest","bigger"], ans:3, hint:"Comparing 2 things → use -er. CVC: double the g."},
+  {q:"My sister is _____ than me. (happy)", opts:["happiest","happy","the happiest","happier"], ans:3, hint:"Comparing 2 things → use -er. Remember: y → i."},
+  {q:"Winter is _____ season of all! (cold)", opts:["colder","cold","the coldest","coldest"], ans:2, hint:"Superlative of 3+ things → use the + -est."},
+  {q:"My backpack is _____ than yours. (heavy)", opts:["heavy","heaviest","heavier","the heaviest"], ans:2, hint:"Comparing 2 things → use -er. Remember: y → i."},
+  {q:"Grandma's cookies are _____ in our family! (sweet)", opts:["sweeter","the sweetest","sweet","more sweet"], ans:1, hint:"Superlative with 'the' for 3+ comparisons."},
+  {q:"Our cat is _____ than our dog. (lazy)", opts:["lazy","laziest","the laziest","lazier"], ans:3, hint:"Comparing 2 things → use -er. y → i."},
+  {q:"I'm careful, but Grandpa is _____. (careful — most careful form)", opts:["more careful","most careful","the most careful","carefullest"], ans:2, hint:"Long adjectives use 'the most' for superlative."},
+  {q:"The rainbow is beautiful, but the sunset is _____. (beautiful — comparing 2)", opts:["most beautiful","more beautiful","beautifuller","the most beautiful"], ans:1, hint:"Long adjectives use 'more' for comparative."},
+  {q:"He is _____ player on the team! (good)", opts:["gooder","the goodest","better","the best"], ans:3, hint:"'good' is irregular! good → better → best."},
+  {q:"That was a bad idea. This one is even _____. (bad — comparing 2)", opts:["baddest","worst","worse","the worst"], ans:2, hint:"'bad' is irregular! bad → worse → worst."},
+  {q:"This ball is _____ than that one. (big — comparing 2)", opts:["biggest","biger","bigger","the biggest"], ans:2, hint:"CVC adjective: double the g, add -er."},
+  {q:"She is nicer than before. She is _____ (nice — superlative form).", opts:["nicest","nicer","the nicest","most nice"], ans:2, hint:"Superlative of 'nice' — add -st (since it ends in -e)."},
+  {q:"Which sentence uses the CORRECT comparative form?", opts:["This is the most big cake.","This is the bigger cake of all.","This cake is bigger than that one.","This cake is more big."], ans:2, hint:"'big' → 'bigger' for comparing 2 things."},
+  {q:"Which sentence uses the CORRECT superlative form?", opts:["She is the most happy girl.","She is the happiest girl.","She is happier girl.","She is the more happy girl."], ans:1, hint:"Short adjective ending in -y: change y to i, add -est with 'the'."},
+  {q:"I can run far, but she runs _____ (far — comparing 2).", opts:["farthest","further","most far","farther"], ans:3, hint:"'far' is irregular! far → farther → farthest."}
+],
+
+mastery: [
+  {q:"What is the plural of 'box'?", opts:["boxs","boxes","boxies","box"], ans:1, hint:"Words ending in -x add -es."},
+  {q:"What is the plural of 'baby'?", opts:["babys","babyies","babies","babyes"], ans:2, hint:"Consonant + y → change y to i, add -es."},
+  {q:"What is the plural of 'foot'?", opts:["foots","feets","feetes","feet"], ans:3, hint:"'foot' is irregular — it becomes 'feet'."},
+  {q:"What is the plural of 'tomato'?", opts:["tomatos","tomatoies","tomatose","tomatoes"], ans:3, hint:"'tomato' adds -es, just like potato."},
+  {q:"What is the plural of 'mouse'?", opts:["mouses","mices","mice","mousies"], ans:2, hint:"'mouse' is irregular — it becomes 'mice'."},
+  {q:"She _____ to school every day.", opts:["walk","walking","walked","walks"], ans:3, hint:"She = he/she/it → add -s."},
+  {q:"The dog is _____.", opts:["bark","barks","barking","barked"], ans:2, hint:"'is + ___ing' = present continuous."},
+  {q:"I _____ in the puddle yesterday.", opts:["jumped","jumping","jumps","jump"], ans:0, hint:"'yesterday' = past tense → use -ed form."},
+  {q:"Dad _____ the bike last night.", opts:["fix","fixing","fixed","fixes"], ans:2, hint:"'last night' = past tense → use -ed."},
+  {q:"They are _____ in the park.", opts:["run","runs","ran","running"], ans:3, hint:"'are + ___ing' = present continuous."},
+  {q:"big → _____ (comparing 2 things)", opts:["biggest","the biggest","more big","bigger"], ans:3, hint:"Comparing 2 things → add -er. CVC: double the g."},
+  {q:"happy → _____ (comparing 3 or more things)", opts:["happier","happyest","happiest","the happiest"], ans:3, hint:"Superlative: y → i + est, with 'the'."},
+  {q:"careful → _____ (comparing 2 things)", opts:["carefullest","more careful","most careful","carefull"], ans:1, hint:"Long adjectives (3 syllables) use 'more' for comparative."},
+  {q:"exciting → _____ (comparing 3 or more things)", opts:["most exciting","the most exciting","excitingest","excitinger"], ans:1, hint:"Long adjectives use 'the most' for superlative."},
+  {q:"good → _____ (best/superlative form)", opts:["gooder","goodest","the goodest","best"], ans:3, hint:"'good' is completely irregular: good → better → best."},
+  {q:"Fix the mistake: 'The childs are playing.'", opts:["The childrens are playing.","The children are playing.","The childs is playing.","The childes are playing."], ans:1, hint:"'child' is irregular — its plural is 'children'."},
+  {q:"Fix the mistake: 'She writed a letter.'", opts:["She wroten a letter.","She writing a letter.","She wrote a letter.","She writeed a letter."], ans:2, hint:"'write' is irregular — past tense is 'wrote'."},
+  {q:"Fix the mistake: 'This is the funniests joke!'", opts:["This is the funniest joke!","This is the funnyest joke!","This is funnier joke!","This is the most funniest joke!"], ans:0, hint:"Superlative: y → i + est. Only one 's' at the end!"},
+  {q:"Fix the mistake: 'We climbd the mountain yesterday.'", opts:["We climbbed the mountain.","We climbeed the mountain.","We climbed the mountain.","We climbing the mountain."], ans:2, hint:"Just add -ed to 'climb'."},
+  {q:"Fix the mistake: 'He has two foots.'", opts:["He has two feetes.","He has two feet.","He has two footes.","He has two feets."], ans:1, hint:"'foot' is irregular — its plural is 'feet'."},
+  {q:"I saw two cute _____ at the park.", opts:["babys","babyies","babies","babyses"], ans:2, hint:"Consonant + y → change y to i, add -es."},
+  {q:"She is _____ in the pool right now.", opts:["ran","runs","running","runned"], ans:2, hint:"'is + ___ing' = present continuous."},
+  {q:"Yesterday, we _____ in the puddles.", opts:["jumping","jumps","jumped","jump"], ans:2, hint:"'yesterday' = past tense → add -ed."},
+  {q:"The dog _____ at the mailman.", opts:["are barking","barking","is barking","barks at mailman"], ans:2, hint:"One dog + present continuous = 'is barking'."},
+  {q:"I am _____ a card for my friend.", opts:["making","makeing","maked","makes"], ans:0, hint:"Drop the -e from 'make', then add -ing."},
+  {q:"We saw three little _____ in the barn.", opts:["mouses","mouse","mice","mices"], ans:2, hint:"'mouse' → 'mice' (irregular plural)."},
+  {q:"She is the _____ of all the runners.", opts:["faster","fast","the fastest","fastest"], ans:3, hint:"Comparing 3+ people → use -est with 'the'."},
+  {q:"He is the _____ player on the team.", opts:["goodest","better","best","the most good"], ans:2, hint:"'good' → 'better' → 'best' (irregular)."},
+  {q:"She _____ the basket to the car.", opts:["carryed","carried","carrid","carryied"], ans:1, hint:"Consonant + y → change y to i, add -ed."},
+  {q:"That sunset is _____ than yesterday's!", opts:["beautifuller","most beautiful","more beautiful","beautifullest"], ans:2, hint:"Long adjective → use 'more' for comparing 2 things."}
+]
+
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let currentSection = '';
+let questions = [];
+let qIndex = 0;
+let points = 0;
+let correct = 0;
+let wrong = 0;
+let hintUsed = false;
+let answered = false;
+
+// ─── URL PARAM ────────────────────────────────────────────────────────────────
+function getSrc() {
+  const p = new URLSearchParams(window.location.search);
+  return p.get('src') || '';
+}
+
+// ─── SHUFFLE ──────────────────────────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function shuffleQuestionsAndOptions(qs) {
+  const shuffled = shuffle(qs);
+  return shuffled.map(q => {
+    const paired = q.opts.map((o, i) => ({ text: o, isAns: i === q.ans }));
+    const shuffledPairs = shuffle(paired);
+    const newAns = shuffledPairs.findIndex(p => p.isAns);
+    return { ...q, opts: shuffledPairs.map(p => p.text), ans: newAns };
+  });
+}
+
+// ─── SCREENS ──────────────────────────────────────────────────────────────────
+function show(id) {
+  ['menuScreen','quizScreen','endScreen'].forEach(s => {
+    document.getElementById(s).style.display = 'none';
+    document.getElementById(s).className = s === 'endScreen' ? 'end-screen' : (s === 'quizScreen' ? 'quiz-screen' : '');
+  });
+  document.getElementById(id).style.display = 'block';
+}
+
+function goMenu() {
+  show('menuScreen');
+}
+
+// ─── START QUIZ ───────────────────────────────────────────────────────────────
+const sectionTitles = {
+  ch1: '📘 Chapter 1: Plural Endings',
+  ch2a: '📙 Chapter 2A: Verb -s/-es',
+  ch2b: '📒 Chapter 2B: Verb -ing',
+  ch2c: '📕 Chapter 2C: Verb -ed',
+  ch3: '📗 Chapter 3: Adjective Comparison',
+  mastery: '🏆 Mastery Test'
+};
+
+function startQuiz(section) {
+  currentSection = section;
+  const pool = allQuestions[section];
+  const count = Math.min(15, pool.length);
+  questions = shuffleQuestionsAndOptions(pool).slice(0, count);
+  qIndex = 0; points = 0; correct = 0; wrong = 0;
+  document.getElementById('quizTitle').textContent = sectionTitles[section];
+  updateStats();
+  show('quizScreen');
+  renderQuestion();
+}
+
+function restartQuiz() {
+  startQuiz(currentSection);
+}
+
+// ─── RENDER QUESTION ──────────────────────────────────────────────────────────
+function renderQuestion() {
+  hintUsed = false;
+  answered = false;
+  const q = questions[qIndex];
+  document.getElementById('qCounter').textContent = `Question ${qIndex + 1} of ${questions.length}`;
+  document.getElementById('progressBar').style.width = `${((qIndex) / questions.length) * 100}%`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('hintText').style.display = 'none';
+  document.getElementById('hintText').textContent = '';
+  document.getElementById('hintBtn').disabled = false;
+  document.getElementById('nextBtn').style.display = 'none';
+
+  const div = document.getElementById('optionsDiv');
+  div.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i);
+    div.appendChild(btn);
+  });
+}
+
+// ─── ANSWER ───────────────────────────────────────────────────────────────────
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qIndex];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  document.getElementById('hintBtn').disabled = true;
+
+  if (i === q.ans) {
+    btns[i].classList.add('correct');
+    const earned = hintUsed ? 5 : 10;
+    points += earned;
+    correct++;
+    document.getElementById('feedback').textContent = hintUsed ? `✅ Correct! +5 points (hint used)` : `✅ Correct! +10 points`;
+    document.getElementById('feedback').className = 'feedback correct';
+  } else {
+    btns[i].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    wrong++;
+    document.getElementById('feedback').textContent = `❌ Not quite! The correct answer is: ${q.opts[q.ans]}`;
+    document.getElementById('feedback').className = 'feedback wrong';
+  }
+
+  updateStats();
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+function showHint() {
+  const q = questions[qIndex];
+  hintUsed = true;
+  document.getElementById('hintBtn').disabled = true;
+  document.getElementById('hintText').textContent = `💡 ${q.hint}`;
+  document.getElementById('hintText').style.display = 'block';
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex >= questions.length) {
+    showEnd();
+  } else {
+    renderQuestion();
+  }
+}
+
+function updateStats() {
+  document.getElementById('statPoints').textContent = points;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  const total = correct + wrong;
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  document.getElementById('statScore').textContent = pct + '%';
+}
+
+// ─── END SCREEN ───────────────────────────────────────────────────────────────
+function showEnd() {
+  const total = correct + wrong;
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  document.getElementById('endPoints').textContent = points;
+  document.getElementById('endCorrect').textContent = correct;
+  document.getElementById('endWrong').textContent = wrong;
+  document.getElementById('endScore').textContent = pct + '%';
+
+  const starsRow = document.getElementById('starsRow');
+  starsRow.innerHTML = '';
+
+  if (pct >= 70) {
+    document.getElementById('endIcon').textContent = pct === 100 ? '🏆' : '🎉';
+    let title = '';
+    if (pct === 100) title = '🏆 Spectacular!';
+    else if (pct >= 85) title = '⭐ Excellent!';
+    else title = '🌟 Great Job!';
+    document.getElementById('endTitle').textContent = title;
+    document.getElementById('endSubtitle').textContent = `You scored ${pct}% — well done!`;
+
+    for (let s = 0; s < 5; s++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.textContent = '⭐';
+      starsRow.appendChild(star);
+      setTimeout(() => star.classList.add('pop'), 150 + s * 180);
+    }
+
+    // Review box — only on mastery section
+    const src = getSrc();
+    const reviewBox = document.getElementById('reviewBox');
+    if (currentSection === 'mastery' && src) {
+      reviewBox.style.display = 'block';
+      let html = '<h3>💬 Enjoying the book? Leave a review!</h3><div class="review-links">';
+      if (src === 'etsy') {
+        html += '<a class="review-link etsy-link" href="https://www.etsy.com/your/purchases" target="_blank">⭐ Review on Etsy</a>';
+      } else if (src === 'amazon') {
+        html += '<a class="review-link amazon-link" href="https://www.amazon.com/review/create-review?asin=B0F4PMZCP8" target="_blank">📦 Review Paperback on Amazon</a>';
+        html += '<a class="review-link amazon-link" href="https://www.amazon.com/review/create-review?asin=B0F4QHFBBG" target="_blank">📗 Review Hardcover on Amazon</a>';
+      }
+      html += '</div>';
+      reviewBox.innerHTML = html;
+    } else {
+      reviewBox.style.display = 'none';
+    }
+  } else {
+    document.getElementById('endIcon').textContent = '💪';
+    document.getElementById('endTitle').textContent = 'Keep Practicing!';
+    document.getElementById('endSubtitle').textContent = `You scored ${pct}%. You can do it — try again!`;
+    document.getElementById('reviewBox').style.display = 'none';
+  }
+
+  show('endScreen');
+  document.getElementById('endScreen').style.display = 'block';
+}
+</script>
+</body>
+</html>
