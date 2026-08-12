@@ -504,23 +504,7 @@ function showEnd() {
       setTimeout(() => star.classList.add('pop'), 150 + s * 180);
     }
 
-    // Review box — only on mastery section
-    const src = getSrc();
-    const reviewBox = document.getElementById('reviewBox');
-    if (currentSection === 'mastery' && src) {
-      reviewBox.style.display = 'block';
-      let html = '<h3>💬 Enjoying the book? Leave a review!</h3><div class="review-links">';
-      if (src === 'etsy') {
-        html += '<a class="review-link etsy-link" href="https://www.etsy.com/your/purchases" target="_blank">⭐ Review on Etsy</a>';
-      } else if (src === 'amazon') {
-        html += '<a class="review-link amazon-link" href="https://www.amazon.com/review/create-review?asin=B0F4PMZCP8" target="_blank">📦 Review Paperback on Amazon</a>';
-        html += '<a class="review-link amazon-link" href="https://www.amazon.com/review/create-review?asin=B0F4QHFBBG" target="_blank">📗 Review Hardcover on Amazon</a>';
-      }
-      html += '</div>';
-      reviewBox.innerHTML = html;
-    } else {
-      reviewBox.style.display = 'none';
-    }
+    // Review box removed
   } else {
     document.getElementById('endIcon').textContent = '💪';
     document.getElementById('endTitle').textContent = 'Keep Practicing!';
